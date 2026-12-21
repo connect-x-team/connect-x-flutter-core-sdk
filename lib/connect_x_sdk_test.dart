@@ -219,6 +219,19 @@ class ConnectXMobileSDK {
   static Map<String, String>? parsePrivateFileUrl(String url) =>
       PrivateFileProvider.parsePrivateFileUrl(url);
 
+  /// Upload base64 image เป็น private file → { url, fileId, name, type, ... }
+  uploadPrivateImageBase64({
+    required String base64Image,
+    required String objectName,
+    required String fieldName,
+  }) async {
+    return PrivateFileProvider().uploadPrivateImageBase64(
+      base64Image: base64Image,
+      objectName: objectName,
+      fieldName: fieldName,
+    );
+  }
+
   /// Upload ไฟล์ private → { url, fileId, name, type, ... }
   uploadPrivateFile({
     required PlatformFile file,

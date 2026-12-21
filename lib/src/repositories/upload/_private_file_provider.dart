@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:connect_x_sdk/src/utilities/_app_config.dart';
 import 'package:connect_x_sdk/src/utilities/_storage.dart';
@@ -45,6 +46,35 @@ class PrivateFileProvider {
     final body = await res.stream.bytesToString();
     if (res.statusCode != 200 && res.statusCode != 201) {
       throw Exception('Upload private file failed (${res.statusCode}): $body');
+    }
+    return json.decode(body) as Map<String, dynamic>;
+  }
+
+  /// Upload base64 image เป็น private file → { url, fileId, name, type, ... }
+  Future<Map<String, dynamic>> uploadPrivateImageBase64({
+    required String base64Image,
+    required String objectName,
+    required String fieldName,
+  }) async {
+    final uri = Uri.parse('${AppConfig.url}/connectx/api/storage/private/$objectName');
+    final parts = base64Image.split(',');
+    final mimeMatch = RegExp(r'data:([^;]+);').firstMatch(parts[0]);
+    final mime = mimeMatch?.group(1) ?? 'image/jpeg';
+    final ext = mime.split('/').last;
+    final Uint8List bytes = base64Decode(parts.length > 1 ? parts[1] : parts[0]);
+    final request = http.MultipartRequest('POST', uri)
+      ..headers.addAll(await _authHeader())
+      ..fields['fieldName'] = fieldName
+      ..files.add(http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: 'upload.$ext',
+        contentType: MediaType.parse(mime),
+      ));
+    final res = await request.send();
+    final body = await res.stream.bytesToString();
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception('Upload private image failed (${res.statusCode}): $body');
     }
     return json.decode(body) as Map<String, dynamic>;
   }
