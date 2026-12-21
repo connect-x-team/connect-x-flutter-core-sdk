@@ -3,6 +3,7 @@ library connect_x_sdk_test;
 import 'package:connect_x_sdk/src/repositories/login/_login_repositories.dart';
 import 'package:connect_x_sdk/src/repositories/object/_object_repositories.dart';
 import 'package:connect_x_sdk/src/repositories/upload/_upload_image_repositories.dart';
+import 'package:connect_x_sdk/src/repositories/upload/_private_file_provider.dart';
 import 'package:file_picker/file_picker.dart';
 
 class ConnectXMobileSDK {
@@ -208,6 +209,49 @@ class ConnectXMobileSDK {
     dynamic response =
         await LoginRepositories().createPassword(body: body, header: header);
     return response;
+  }
+
+  /// ตรวจว่า url เป็น private file (/storage/private/...)
+  static bool isPrivateFileUrl(String url) =>
+      PrivateFileProvider.isPrivateFileUrl(url);
+
+  /// Parse objectName / fileId จาก private url → null ถ้าไม่ใช่
+  static Map<String, String>? parsePrivateFileUrl(String url) =>
+      PrivateFileProvider.parsePrivateFileUrl(url);
+
+  /// Upload ไฟล์ private → { url, fileId, name, type, ... }
+  uploadPrivateFile({
+    required PlatformFile file,
+    required String objectName,
+    required String fieldName,
+  }) async {
+    return PrivateFileProvider().uploadPrivateFile(
+      file: file,
+      objectName: objectName,
+      fieldName: fieldName,
+    );
+  }
+
+  /// ดึงไฟล์ private → { bytes: Uint8List, name: String, mimeType: String }
+  getPrivateFile({
+    required String objectName,
+    required String fileId,
+  }) async {
+    return PrivateFileProvider().getPrivateFile(
+      objectName: objectName,
+      fileId: fileId,
+    );
+  }
+
+  /// ลบไฟล์ private
+  deletePrivateFile({
+    required String objectName,
+    required String fileId,
+  }) async {
+    return PrivateFileProvider().deletePrivateFile(
+      objectName: objectName,
+      fileId: fileId,
+    );
   }
 
   searchKnowledge({required dynamic payload}) async {
