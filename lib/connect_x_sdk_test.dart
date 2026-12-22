@@ -166,9 +166,9 @@ class ConnectXMobileSDK {
     return response;
   }
 
-  searchObject({required dynamic payload, dynamic header}) async {
+  searchObject({required dynamic payload}) async {
     dynamic response =
-        await ObjectRepositories().searchObject(payload: payload, header: header);
+        await ObjectRepositories().searchObject(payload: payload);
     return response;
   }
 
