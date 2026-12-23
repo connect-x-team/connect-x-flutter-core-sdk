@@ -2,10 +2,9 @@ import 'dart:convert';
 
 import 'package:connect_x_sdk/src/repositories/upload/_upload_image_provider.dart';
 import 'package:connect_x_sdk/src/utilities/_app_config.dart';
+import 'package:connect_x_sdk/src/utilities/_multipart_file.dart';
 import 'package:connect_x_sdk/src/utilities/_storage.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:http_parser/http_parser.dart';
-import 'package:mime/mime.dart';
 import 'package:http/http.dart' as http;
 
 class UploadImageRepository {
@@ -64,16 +63,8 @@ class UploadImageRepository {
 
   uploadFile({required PlatformFile file, required String object}) async {
     Uri url = Uri.parse("${AppConfig.url}/connectx/api/storage/uploadFile");
-    final mimeType = lookupMimeType(file.path!) ?? 'application/octet-stream';
     final request = http.MultipartRequest('POST', url);
-    request.files.add(
-      await http.MultipartFile.fromPath(
-        'file',
-        file.path!,
-        filename: file.name,
-        contentType: MediaType.parse(mimeType),
-      ),
-    );
+    request.files.add(await multipartFromPlatformFile(file));
     dynamic localProfile =
         await CoreServiceStorage().getItem(key: AppConfig.loginStorage);
     var decode = await json.decode(localProfile);

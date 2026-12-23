@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:connect_x_sdk/src/utilities/_app_config.dart';
+import 'package:connect_x_sdk/src/utilities/_multipart_file.dart';
 import 'package:connect_x_sdk/src/utilities/_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:mime/mime.dart';
 
 class PrivateFileProvider {
   static final _privateUrl = RegExp(r'/storage/private/([^/?#]+)/([^/?#]+)');
@@ -32,16 +32,10 @@ class PrivateFileProvider {
     required String fieldName,
   }) async {
     final uri = Uri.parse('${AppConfig.url}/connectx/api/storage/private/$objectName');
-    final mime = lookupMimeType(file.path ?? file.name) ?? 'application/octet-stream';
     final request = http.MultipartRequest('POST', uri)
       ..headers.addAll(await _authHeader())
       ..fields['fieldName'] = fieldName
-      ..files.add(await http.MultipartFile.fromPath(
-        'file',
-        file.path!,
-        filename: file.name,
-        contentType: MediaType.parse(mime),
-      ));
+      ..files.add(await multipartFromPlatformFile(file));
     final res = await request.send();
     final body = await res.stream.bytesToString();
     if (res.statusCode != 200 && res.statusCode != 201) {
